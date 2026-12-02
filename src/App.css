@@ -1,12 +1,15 @@
+
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html,
 body,
 #root {
   margin: 0;
-  height: 100%;
+  min-height: 100%;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -14,80 +17,111 @@ body {
   background: #676e8d;
 }
 
+/* PAGE BACKGROUND */
+
 .page {
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: 10px;
   display: flex;
   justify-content: center;
   align-items: stretch;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at top, #aa4121, transparent 60%),
+    radial-gradient(ellipse at 15% 15%, #c5ed38 0%, transparent 38%),
+    radial-gradient(ellipse at 85% 85%, #ff7b32 0%, transparent 40%),
     linear-gradient(135deg, #91c20a, #da6a0f);
   color: rgb(226, 221, 221);
 }
 
+/* MAIN CARD */
+
 .draw-card {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 1500px;
-  height: 100%;
+  min-height: calc(100vh - 20px);
   padding: 10px 24px 14px;
   display: flex;
   flex-direction: column;
-  background: #b6b6c4;
+  background: linear-gradient(145deg, #d5d6e9, #aeb4d0 55%, #c8c8dc);
   border: 1px solid #181718;
   border-radius: 24px;
-  box-shadow: 0 15px 60px rgba(233, 136, 136, 0.467);
+  box-shadow:
+    0 15px 60px rgba(20, 20, 50, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8);
   overflow: hidden;
 }
 
+/* HEADER */
+
 .header {
   flex: none;
-  text-align: center;
-  margin-bottom: 6px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 5px 0;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
+  justify-content: flex-start;
+  gap: 25px;
+  width: 100%;
 }
 
 .logo {
-  height: clamp(90px, 20vh, 200px);
-  width: auto;
+  height: clamp(110px, 20vh, 190px);
+  width: clamp(110px, 15vw, 190px);
+  flex-shrink: 0;
   object-fit: contain;
+  filter:
+    drop-shadow(0 4px 5px rgba(0, 0, 0, 0.3))
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.7));
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.logo:hover {
+  transform: scale(1.06) rotate(-2deg);
+  filter:
+    drop-shadow(0 5px 8px rgba(0, 0, 0, 0.35))
+    drop-shadow(0 0 18px rgba(255, 215, 0, 0.8));
 }
 
 .brand-text {
+  flex: 1;
+  min-width: 0;
   text-align: center;
 }
 
-.eyebrow {
-  margin: 0;
+.society-name {
   color: #7a1c00;
-  font-size: clamp(24px, 6vh, 60px);
-  font-weight: 900;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-h1 {
-  margin: 2px 0;
-  font-size: clamp(22px, 5vh, 52px);
+  font-size: clamp(22px, 3.5vw, 48px);
   font-weight: 900;
   letter-spacing: 2px;
-  color: #fc3c0c;
+  white-space: nowrap;
+  text-align: center;
+  text-shadow:
+    1px 1px 0 #ffffff,
+    2px 2px 0 #a8a8b9,
+    3px 4px 5px rgba(0, 0, 0, 0.35);
 }
 
-.subtitle {
-  margin: 0;
-  color: #000408;
-  font-size: clamp(12px, 1.8vh, 18px);
+.brand-text h1 {
+  margin: 12px 0 0;
+  font-size: clamp(30px, 5vw, 58px);
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #f13b13;
+  text-align: center;
+  text-shadow:
+    1px 1px 0 #ffffff,
+    2px 3px 0 #bd3924,
+    3px 5px 8px rgba(0, 0, 0, 0.25);
 }
+
+/* SETTINGS */
 
 .settings {
   flex: none;
@@ -99,24 +133,37 @@ h1 {
   margin: 0 auto 10px;
 }
 
-.settings label {
+.setting-item label {
   color: #000103;
   font-size: 12px;
   font-weight: bold;
   letter-spacing: 1px;
 }
 
-.settings input {
+.setting-item input {
   display: block;
   width: 100%;
   margin-top: 4px;
   padding: 6px 12px;
   border: 1px solid #0b3df1;
   border-radius: 9px;
-  background: #2f4796;
+  background: linear-gradient(135deg, #315fe0, #172e86);
   color: white;
   font-size: 16px;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.2),
+    inset 0 1px 3px rgba(255, 255, 255, 0.25);
+  transition: box-shadow 0.2s, transform 0.2s;
 }
+
+.setting-item input:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(59, 130, 246, 0.25),
+    0 0 12px rgba(30, 100, 255, 0.5);
+}
+
+/* TWO COLUMN LAYOUT */
 
 .layout {
   flex: 1;
@@ -139,10 +186,21 @@ h1 {
   padding: 12px;
   border: 1px solid #343b61;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.55),
+    rgba(220, 225, 255, 0.25)
+  );
+  box-shadow:
+    0 5px 15px rgba(30, 35, 80, 0.12),
+    inset 0 1px 3px rgba(255, 255, 255, 0.7);
 }
 
+/* NUMBER DISPLAY - LED SCREEN */
+
 .number-display {
+  position: relative;
+  isolation: isolate;
   flex: 1 1 auto;
   min-height: 160px;
   width: 100%;
@@ -156,17 +214,51 @@ h1 {
   overflow: hidden;
   border: 2px solid #6555db;
   border-radius: 22px;
-  background: linear-gradient(135deg, #0897da, #10182f);
-  box-shadow: inset 0 0 35px #6555db22;
+  background:
+    radial-gradient(
+      circle at 20% 15%,
+      rgba(0, 238, 255, 0.3),
+      transparent 40%
+    ),
+    linear-gradient(135deg, #0897da, #1748a0 65%, #10182f);
+  box-shadow:
+    inset 0 0 25px rgba(101, 85, 219, 0.2),
+    0 7px 20px rgba(0, 0, 0, 0.22);
+}
+
+/* LED SCAN LINES */
+
+.number-display::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(255, 255, 255, 0.045) 4px
+  );
+}
+
+.number-label,
+.number,
+.status {
+  position: relative;
+  z-index: 2;
 }
 
 .number-label {
   margin: 0;
-  color: #ffc857;
+  color: #ffe08a;
   font-size: clamp(12px, 7cqh, 24px);
-  font-weight: bold;
+  font-weight: 900;
   letter-spacing: 4px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
 }
+
+/* MAIN NUMBER */
 
 .number {
   font-size: min(58cqh, 26cqw);
@@ -174,74 +266,308 @@ h1 {
   font-weight: 900;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 30px #7665ff80;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
   white-space: nowrap;
-}
-
-.spinning .number {
-  color: #ffc857;
+  transition: color 0.2s, text-shadow 0.2s;
 }
 
 .status {
   margin: 0;
   font-size: clamp(12px, 6cqh, 20px);
-  color: #bdc9ed;
-  font-weight: bold;
+  color: #e3f4ff;
+  font-weight: 900;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
 }
+
+/* RUNNING NUMBER - CLEAR AND FAST */
+
+.spinning .number {
+  color: #ffffff;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+  animation: shuffleNumber 0.12s infinite alternate;
+}
+
+@keyframes shuffleNumber {
+  from {
+    transform: scale(0.98);
+  }
+
+  to {
+    transform: scale(1.02);
+  }
+}
+
+/* CONTROLS */
 
 .controls {
   flex: none;
   display: flex;
-  justify-content: center;
-  gap: 20px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   margin: 12px 0 0;
 }
 
-.controls button,
-.reset-btn,
-.save-btn {
-  padding: 12px 30px;
-  border: 0;
-  border-radius: 12px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: transform 0.2s, opacity 0.2s;
-}
-
-.controls button:hover,
-.reset-btn:hover,
-.save-btn:hover {
-  transform: translateY(-2px);
-}
-
-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.start-btn {
-  flex: 1;
-  background: #039c0a;
-  color: #071c16;
-}
+/* STOP DRAW BUTTON */
 
 .stop-btn {
   flex: 1;
-  background: #d80318;
-  color: rgb(17, 17, 17);
+  min-height: 68px;
+  padding: 12px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ff526c, #d80335 55%, #a90024);
+  color: white;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 5px 0 #85000c,
+    0 8px 18px rgba(0, 0, 0, 0.3),
+    inset 0 1px 3px rgba(255, 255, 255, 0.4);
+  animation: stopPulse 1.2s infinite;
+  transition: transform 0.2s, filter 0.2s;
 }
+
+.stop-btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.12);
+}
+
+.stop-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #85000c,
+    0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+@keyframes stopPulse {
+  0%, 100% {
+    box-shadow:
+      0 5px 0 #85000c,
+      0 8px 18px rgba(0, 0, 0, 0.3),
+      0 0 5px rgba(255, 0, 0, 0.2);
+  }
+
+  50% {
+    box-shadow:
+      0 5px 0 #85000c,
+      0 8px 28px rgba(255, 0, 0, 0.5),
+      0 0 20px rgba(255, 50, 50, 0.4);
+  }
+}
+
+/* SHUFFLING SWITCH */
+
+.shuffle-switch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #343b61;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff, #d5d8e6);
+  color: #111;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.18);
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+
+.shuffle-switch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
+}
+
+.shuffle-switch input {
+  display: none;
+}
+
+.switch-slider {
+  position: relative;
+  width: 42px;
+  height: 23px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: #888;
+  transition: 0.3s;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.switch-slider::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: white;
+  transition: 0.3s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.shuffle-switch input:checked + .switch-slider {
+  background: #00c968;
+  box-shadow:
+    0 0 7px rgba(0, 255, 100, 0.6),
+    0 0 15px rgba(0, 255, 100, 0.35);
+}
+
+.shuffle-switch input:checked + .switch-slider::before {
+  transform: translateX(19px);
+}
+
+.switch-text {
+  color: #111;
+}
+
+.switch-status.on {
+  color: #008c38;
+  text-shadow: 0 0 5px rgba(0, 200, 80, 0.3);
+}
+
+.switch-status.off {
+  color: #777;
+}
+
+/* KEYBOARD HINT */
 
 .keyboard-hint {
   flex: none;
-  text-align: center;
+  text-align: right;
   margin: 8px 0 0;
   color: #94534a;
   font-size: 12px;
   letter-spacing: 1px;
+  font-weight: bold;
 }
+
+/* POPCORN CELEBRATION */
+
+.celebration {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.popcorn-piece {
+  position: absolute;
+  left: var(--x);
+  bottom: 12%;
+  color: #ffdb38;
+  font-size: 28px;
+  text-shadow: 0 0 5px #ffb000;
+  animation: popcornBurst 1.8s ease-out forwards;
+  animation-delay: var(--delay);
+}
+
+@keyframes popcornBurst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2) rotate(0deg);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  45% {
+    opacity: 1;
+    transform: translate(-15px, -130px) scale(1.5)
+      rotate(var(--rotation));
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(20px, -280px) scale(0.3)
+      rotate(720deg);
+  }
+}
+
+/* STAR CELEBRATION */
+
+.celebration-star {
+  position: absolute;
+  left: var(--x);
+  bottom: 10%;
+  color: #fff200;
+  font-size: 28px;
+  text-shadow: 0 0 8px #ffb000;
+  animation: starBurst 1.7s ease-out forwards;
+  animation-delay: var(--delay);
+}
+
+@keyframes starBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(1.8) rotate(180deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-240px) scale(0.2)
+      rotate(360deg);
+  }
+}
+
+/* WINNER SELECTED - GOLDEN EFFECT */
+
+.winner-selected .number {
+  color: #fff4c4;
+  animation: winnerNumberPop 0.8s ease-out;
+  text-shadow:
+    0 0 2px #ffffff,
+    0 0 8px rgba(255, 215, 0, 0.65),
+    0 0 16px rgba(255, 170, 0, 0.4);
+}
+
+.winner-selected.number-display {
+  border-color: #ffd700;
+  box-shadow:
+    inset 0 0 25px rgba(255, 215, 0, 0.15),
+    0 0 12px rgba(255, 215, 0, 0.35);
+}
+
+.winner-selected .number-display {
+  border-color: #ffd700;
+  box-shadow:
+    inset 0 0 25px rgba(255, 215, 0, 0.15),
+    0 0 12px rgba(255, 215, 0, 0.35);
+}
+
+@keyframes winnerNumberPop {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.2);
+  }
+
+  65% {
+    transform: scale(0.95);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* WINNERS PANEL */
 
 .winner-heading {
   flex: none;
@@ -249,14 +575,16 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid #343b61;
-  padding-bottom: 6px;
+  border-bottom: 2px solid #59658f;
+  padding-bottom: 8px;
 }
 
 .winner-heading h2 {
   margin: 0;
   font-size: 20px;
   color: #1a1a1a;
+  font-weight: 900;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
 }
 
 .winner-heading span {
@@ -274,6 +602,8 @@ button:disabled {
   margin-top: 10px;
   overflow-y: auto;
   align-content: start;
+  scrollbar-width: thin;
+  scrollbar-color: #657cc5 transparent;
 }
 
 .winner {
@@ -281,20 +611,31 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid #0b0c0f;
+  padding: 7px 10px;
+  border: 1px solid #5267b5;
   border-radius: 10px;
-  background: #647dd4;
+  background: linear-gradient(135deg, #8db8ff, #5478d5);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.15),
+    inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.winner:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
 }
 
 .winner span {
   color: #0a0a0a;
   font-size: 11px;
+  font-weight: bold;
 }
 
 .winner strong {
   color: #000000;
   font-size: 18px;
+  font-weight: 900;
 }
 
 .empty {
@@ -303,49 +644,90 @@ button:disabled {
   grid-column: 1 / -1;
 }
 
-.save-btn {
+/* EXCEL AND RESET BUTTONS */
+
+.save-btn,
+.reset-btn {
   flex: none;
   width: 100%;
   margin-top: 10px;
   padding: 10px;
-  background: #1d7a3a;
+  border: 0;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
+  box-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.25),
+    0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #36b96c, #126c36);
   color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .reset-btn {
-  flex: none;
-  width: 100%;
   margin-top: 8px;
-  padding: 10px;
-  background: #5c82f3;
+  background: linear-gradient(135deg, #77a1ff, #3159cf);
   color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
+
+.save-btn:hover,
+.reset-btn:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 6px 0 rgba(0, 0, 0, 0.2),
+    0 9px 16px rgba(0, 0, 0, 0.2);
+  filter: brightness(1.08);
+}
+
+.save-btn:active,
+.reset-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* RESPONSIVE - TABLET */
 
 @media (max-width: 900px) {
   .page {
-    height: auto;
     min-height: 100dvh;
     padding: 8px;
     overflow: auto;
   }
 
   .draw-card {
-    height: auto;
     min-height: calc(100dvh - 16px);
     padding: 16px 12px;
   }
 
-  .logo {
-    height: 48px;
-  }
-
   .brand {
-    gap: 10px;
+    gap: 12px;
   }
 
-  .eyebrow {
-    font-size: clamp(16px, 5vw, 30px);
-    letter-spacing: 2px;
+  .logo {
+    width: 85px;
+    height: 85px;
+  }
+
+  .society-name {
+    font-size: clamp(15px, 3.2vw, 25px);
+    letter-spacing: 1px;
+  }
+
+  .brand-text h1 {
+    font-size: clamp(22px, 4.5vw, 34px);
+    margin-top: 8px;
   }
 
   .layout {
@@ -357,15 +739,19 @@ button:disabled {
     height: 240px;
   }
 
+  .number {
+    font-size: clamp(65px, 15vw, 110px);
+  }
+
   .settings {
     gap: 8px;
   }
 
-  .settings label {
+  .setting-item label {
     font-size: 10px;
   }
 
-  .settings input {
+  .setting-item input {
     padding: 10px 5px;
     font-size: 14px;
   }
@@ -374,12 +760,243 @@ button:disabled {
     gap: 10px;
   }
 
-  .controls button {
+  .stop-btn {
+    min-height: 60px;
     padding: 14px 8px;
-    font-size: 15px;
+    font-size: 22px;
+  }
+
+  .shuffle-switch {
+    padding: 9px;
+    gap: 5px;
+    font-size: 10px;
   }
 
   .winner-list {
     max-height: 320px;
+  }
+}
+
+/* RESPONSIVE - MOBILE */
+
+@media (max-width: 450px) {
+  .brand {
+    gap: 8px;
+  }
+
+  .logo {
+    width: 65px;
+    height: 65px;
+  }
+
+  .society-name {
+    font-size: clamp(12px, 3.5vw, 16px);
+    letter-spacing: 0.5px;
+  }
+
+  .brand-text h1 {
+    font-size: clamp(19px, 5vw, 24px);
+    letter-spacing: 1px;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+  }
+
+  .stop-btn {
+    min-width: 150px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================
+   CLEAR LED NUMBER DISPLAY
+===================================== */
+
+.number-display {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, #079de0 0%, #0755bd 55%, #101b55 100%);
+  border: 2px solid #6c8cff;
+  box-shadow:
+    inset 0 0 25px rgba(255, 255, 255, 0.08),
+    0 5px 18px rgba(0, 0, 0, 0.18);
+}
+
+/* Subtle LED screen lines */
+
+.number-display::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.12;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.35) 4px
+  );
+}
+
+/* Number clarity */
+
+.number {
+  position: relative;
+  z-index: 2;
+  color: #ffffff;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 3px;
+  text-shadow: none;
+  filter: none;
+  opacity: 1;
+  transition: color 0.2s ease;
+}
+
+/* Running number - clear and fast */
+
+.spinning .number {
+  color: #ffffff;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.25);
+  filter: none;
+  animation: ledRunning 0.12s ease-in-out infinite alternate;
+}
+
+@keyframes ledRunning {
+  from {
+    transform: scale(0.99);
+  }
+
+  to {
+    transform: scale(1.015);
+  }
+}
+
+/* Running status */
+
+.spinning .status {
+  color: #ffffff;
+  text-shadow: none;
+}
+
+/* =====================================
+   WINNER SELECTED - GOLDEN EFFECT
+===================================== */
+
+.winner-selected {
+  border-color: #ffd45a;
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(255, 207, 75, 0.22),
+      transparent 65%
+    ),
+    linear-gradient(135deg, #079de0 0%, #0755bd 55%, #101b55 100%);
+  box-shadow:
+    inset 0 0 30px rgba(255, 215, 90, 0.15),
+    0 0 18px rgba(255, 190, 40, 0.35);
+}
+
+/* Golden number - keep digits sharp */
+
+.winner-selected .number {
+  color: #fff2bd;
+  text-shadow:
+    0 0 3px rgba(255, 225, 130, 0.8),
+    0 0 9px rgba(255, 190, 40, 0.45);
+  filter: none;
+  animation: winnerGoldenReveal 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes winnerGoldenReveal {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.5;
+    text-shadow: 0 0 0 transparent;
+  }
+
+  45% {
+    transform: scale(1.12);
+    opacity: 1;
+    text-shadow:
+      0 0 5px #fff4c4,
+      0 0 18px rgba(255, 193, 50, 0.75);
+  }
+
+  70% {
+    transform: scale(0.97);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    text-shadow:
+      0 0 3px rgba(255, 225, 130, 0.8),
+      0 0 9px rgba(255, 190, 40, 0.45);
+  }
+}
+
+/* Winner status */
+
+.winner-selected .status {
+  color: #fff1b5;
+  text-shadow: 0 0 5px rgba(255, 210, 90, 0.4);
+}
+
+/* =====================================
+   CELEBRATION PARTICLES
+===================================== */
+
+.celebration {
+  z-index: 5;
+  pointer-events: none;
+}
+
+.popcorn-piece {
+  color: #ffe36b;
+  text-shadow: 0 0 5px rgba(255, 190, 0, 0.7);
+  animation: popcornBurst 1.8s ease-out forwards;
+  animation-delay: var(--delay);
+}
+
+.celebration-star {
+  color: #fff3a6;
+  text-shadow: 0 0 7px rgba(255, 205, 40, 0.8);
+  animation: starBurst 1.7s ease-out forwards;
+  animation-delay: var(--delay);
+}
+
+@media (max-width: 900px) {
+  .number {
+    letter-spacing: 1px;
+  }
+
+  .winner-selected .number {
+    text-shadow:
+      0 0 3px rgba(255, 225, 130, 0.8),
+      0 0 8px rgba(255, 190, 40, 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning .number,
+  .winner-selected .number {
+    animation: none !important;
   }
 }

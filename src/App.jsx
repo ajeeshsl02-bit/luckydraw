@@ -4,494 +4,514 @@ import * as XLSX from "xlsx";
 import "./App.css";
 
 const FAST_SPEED = 15;
-const MEDIUM_SPEED = 60;
-const SLOW_SPEED = 180;
 
-const TOTAL_DURATION = 8000;
-const MEDIUM_START = 6000;
-const SLOW_START = 7000;
+const secureRandomInt = (max) => {
+  if (max <= 0) return 0;
 
-// Secure random integer
-function secureRandomInt(n) {
-  if (n <= 1) return 0;
+  if (window.crypto && window.crypto.getRandomValues) {
+    const range = 0x100000000;
+    const limit = Math.floor(range / max) * max;
+    const array = new Uint32Array(1);
+    let value;
 
-  const range = 4294967296;
-  const limit = Math.floor(range / n) * n;
-  const buffer = new Uint32Array(1);
-  let value;
+    do {
+      window.crypto.getRandomValues(array);
+      value = array[0];
+    } while (value >= limit);
 
-  do {
-    crypto.getRandomValues(buffer);
-    value = buffer[0];
-  } while (value >= limit);
+    return value % max;
+  }
 
-  return value % n;
-}
+  return Math.floor(Math.random() * max);
+};
 
-// Fisher-Yates Shuffle
-function shuffleList(list) {
-  const deck = list.slice();
+const shuffleList = (list) => {
+  const arr = [...list];
 
-  for (let i = deck.length - 1; i > 0; i--) {
+  for (let i = arr.length - 1; i > 0; i--) {
     const j = secureRandomInt(i + 1);
-    [deck[i], deck[j]] = [deck[j], deck[i]];
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
 
-  return deck;
-}
+  return arr;
+};
 
-// Create shuffled deck
-function makeShuffledDeck(min, max) {
-  const deck = [];
+const makeShuffledDeck = (min, max, excluded = []) => {
+  const excludedSet = new Set(excluded);
+  const numbers = [];
 
-  for (let n = min; n <= max; n++) {
-    deck.push(n);
+  for (let i = min; i <= max; i++) {
+    if (!excludedSet.has(i)) numbers.push(i);
   }
 
-  return shuffleList(deck);
-}
+  return shuffleList(numbers);
+};
 
-export default function App() {
+function App() {
   const [start, setStart] = useState("1");
   const [end, setEnd] = useState("10000");
   const [totalPrizes, setTotalPrizes] = useState("51");
 
   const [winners, setWinners] = useState([]);
   const [current, setCurrent] = useState(null);
+
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState("READY TO DRAW");
+  const [showCelebration, setShowCelebration] = useState(false);
 
   const timerRef = useRef(null);
-  const autoStopRef = useRef(null);
-  const startTimeRef = useRef(null);
-
   const winnersRef = useRef([]);
   const deckRef = useRef([]);
   const deckPosRef = useRef(0);
   const runningRef = useRef(false);
 
-  // Get next spinning number
-  function nextSpinNumber(min, max) {
+  const nextSpinNumber = (min, max) => {
     if (deckPosRef.current >= deckRef.current.length) {
-      deckRef.current = makeShuffledDeck(min, max);
+      deckRef.current = makeShuffledDeck(
+        min,
+        max,
+        winnersRef.current
+      );
       deckPosRef.current = 0;
     }
 
-    return deckRef.current[deckPosRef.current++];
-  }
+    if (deckRef.current.length === 0) return null;
 
-  // Finish draw and select winner
+    const number = deckRef.current[deckPosRef.current];
+    deckPosRef.current++;
+
+    return number;
+  };
+
+  // STOP DRAW: Select winner
   const finishDraw = useCallback(() => {
     if (!runningRef.current) return;
 
-    runningRef.current = false;
-
     clearTimeout(timerRef.current);
-    clearTimeout(autoStopRef.current);
 
-    timerRef.current = null;
-    autoStopRef.current = null;
+    runningRef.current = false;
+    setRunning(false);
 
     const min = Number(start);
     const max = Number(end);
-    const limit = Number(totalPrizes);
 
-    if (winnersRef.current.length >= limit) {
-      setRunning(false);
-      setStatus("ALL PRIZES COMPLETED!");
-      return;
-    }
-
-    // Exclude previous winners
-    const used = new Set(
-      winnersRef.current.map((winner) => winner.number)
-    );
-
+    const alreadyWon = new Set(winnersRef.current);
     const available = [];
 
-    for (let n = min; n <= max; n++) {
-      if (!used.has(n)) {
-        available.push(n);
+    for (let i = min; i <= max; i++) {
+      if (!alreadyWon.has(i)) {
+        available.push(i);
       }
     }
 
     if (available.length === 0) {
-      setRunning(false);
-      setStatus("NO NUMBERS AVAILABLE");
+      setStatus("ALL NUMBERS COMPLETED");
       return;
     }
 
-    // Equal probability for all remaining numbers
-    const chosen = available[
-      secureRandomInt(available.length)
-    ];
+    const winningNumber =
+      available[secureRandomInt(available.length)];
 
-    const prize = winnersRef.current.length + 1;
-
-    const updated = [
+    const updatedWinners = [
       ...winnersRef.current,
-      {
-        prize,
-        number: chosen,
-      },
+      winningNumber
     ];
 
-    winnersRef.current = updated;
+    winnersRef.current = updatedWinners;
 
-    setWinners(updated);
-    setCurrent(chosen);
+    setWinners(updatedWinners);
+    setCurrent(winningNumber);
+
+    setShowCelebration(true);
+    setStatus("WINNER SELECTED!");
+
+  }, [start, end]);
+
+  // Switch OFF: Stop shuffling without selecting winner
+  const stopShuffling = () => {
+    if (!runningRef.current) return;
+
+    clearTimeout(timerRef.current);
+
+    runningRef.current = false;
     setRunning(false);
 
-    setStatus(
-      prize >= limit
-        ? "ALL PRIZES COMPLETED!"
-        : "PRIZE WINNER SELECTED!"
-    );
-  }, [start, end, totalPrizes]);
+    setShowCelebration(false);
+    setStatus("SHUFFLING STOPPED");
+  };
 
-  // Start draw
-  const startDraw = useCallback(() => {
+  // Switch ON: Start shuffling
+  const startShuffling = () => {
     if (runningRef.current) return;
 
     const min = Number(start);
     const max = Number(end);
-    const limit = Number(totalPrizes);
+    const prizeLimit = Number(totalPrizes);
 
-    // Validate settings
     if (
-      start.trim() === "" ||
-      end.trim() === "" ||
-      totalPrizes.trim() === "" ||
       !Number.isInteger(min) ||
       !Number.isInteger(max) ||
-      !Number.isInteger(limit) ||
-      min < 1 ||
-      max > 10000 ||
-      min > max ||
-      limit < 1 ||
-      limit > 51 ||
-      limit > max - min + 1
+      !Number.isInteger(prizeLimit) ||
+      min < 0 ||
+      max <= min ||
+      prizeLimit <= 0
     ) {
-      setStatus("PLEASE ENTER VALID SETTINGS");
+      alert("Please enter valid draw settings.");
       return;
     }
 
-    if (winnersRef.current.length >= limit) {
-      setStatus("ALL PRIZES COMPLETED!");
+    if (prizeLimit > max - min + 1) {
+      alert("Total prizes cannot exceed the number range.");
       return;
     }
 
-    // Prepare shuffled deck
-    deckRef.current = makeShuffledDeck(min, max);
+    if (winnersRef.current.length >= prizeLimit) {
+      alert("All prizes have been completed!");
+      return;
+    }
+
+    const remainingCount =
+      max - min + 1 - winnersRef.current.length;
+
+    if (remainingCount <= 0) {
+      alert("No numbers remaining.");
+      return;
+    }
+
+    deckRef.current = makeShuffledDeck(
+      min,
+      max,
+      winnersRef.current
+    );
+
     deckPosRef.current = 0;
 
     runningRef.current = true;
-    startTimeRef.current = Date.now();
 
     setRunning(true);
+    setShowCelebration(false);
     setStatus("DRAW IN PROGRESS...");
 
-    // Fast, medium and slow spinning
-    function tick() {
+    const tick = () => {
       if (!runningRef.current) return;
 
-      const elapsed = Date.now() - startTimeRef.current;
+      const number = nextSpinNumber(min, max);
 
-      let nextSpeed = FAST_SPEED;
-
-      if (elapsed >= SLOW_START) {
-        nextSpeed = SLOW_SPEED;
-      } else if (elapsed >= MEDIUM_START) {
-        nextSpeed = MEDIUM_SPEED;
+      if (number !== null) {
+        setCurrent(number);
       }
 
-      setCurrent(nextSpinNumber(min, max));
-
-      timerRef.current = setTimeout(tick, nextSpeed);
-    }
+      timerRef.current = setTimeout(tick, FAST_SPEED);
+    };
 
     tick();
+  };
 
-    // Automatically finish after 8 seconds
-    autoStopRef.current = setTimeout(
-      finishDraw,
-      TOTAL_DURATION
-    );
-
-  }, [start, end, totalPrizes, finishDraw]);
-
-  // Space key: START only
+  // Spacebar: STOP DRAW only
   useEffect(() => {
-    function handleSpacebar(event) {
-      const tag = event.target?.tagName;
+    const handleKeyDown = (event) => {
+      if (event.code !== "Space" || event.repeat) return;
+
+      const target = event.target;
 
       if (
-        event.code !== "Space" ||
-        event.repeat ||
-        ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(tag)
+        target &&
+        (
+          target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable
+        )
       ) {
         return;
       }
 
-      event.preventDefault();
-
-      if (!runningRef.current) {
-        startDraw();
+      if (runningRef.current) {
+        event.preventDefault();
+        finishDraw();
       }
-    }
+    };
 
-    window.addEventListener("keydown", handleSpacebar);
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener("keydown", handleSpacebar);
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [startDraw]);
+  }, [finishDraw]);
 
-  // Clear timers on unmount
+  // Timer cleanup
   useEffect(() => {
     return () => {
-      runningRef.current = false;
-
       clearTimeout(timerRef.current);
-      clearTimeout(autoStopRef.current);
+      runningRef.current = false;
     };
   }, []);
 
-  // Reset draw
-  function resetDraw() {
-    runningRef.current = false;
-
+  // Reset
+  const resetDraw = () => {
     clearTimeout(timerRef.current);
-    clearTimeout(autoStopRef.current);
 
-    timerRef.current = null;
-    autoStopRef.current = null;
-    startTimeRef.current = null;
-
+    runningRef.current = false;
     winnersRef.current = [];
     deckRef.current = [];
     deckPosRef.current = 0;
 
+    setRunning(false);
     setWinners([]);
     setCurrent(null);
-    setRunning(false);
+    setShowCelebration(false);
+    setStatus("READY TO DRAW");
 
     setStart("1");
     setEnd("10000");
     setTotalPrizes("51");
+  };
 
-    setStatus("READY TO DRAW");
-  }
+  // Excel download
+  const downloadExcel = () => {
+    if (winners.length === 0) {
+      alert("No winners available!");
+      return;
+    }
 
-  // Save winners as Excel
-  function saveExcel() {
-    if (winners.length === 0) return;
-
-    const rows = winners.map((winner) => ({
-      "Prize No": winner.prize,
-      "Winning Number": winner.number,
+    const data = winners.map((number, index) => ({
+      "Prize Number": index + 1,
+      "Winning Number": number
     }));
 
-    const sheet = XLSX.utils.json_to_sheet(rows);
-
-    sheet["!cols"] = [
-      { wch: 12 },
-      { wch: 18 },
-    ];
-
-    const book = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
 
     XLSX.utils.book_append_sheet(
-      book,
-      sheet,
-      "Winners"
+      workbook,
+      worksheet,
+      "Lucky Draw Winners"
     );
 
-    XLSX.writeFile(
-      book,
-      "LuckyDraw_Winners.xlsx"
-    );
-  }
+    XLSX.writeFile(workbook, "LuckyDraw_Winners.xlsx");
+  };
 
   return (
     <div className="page">
-      <section className="draw-card">
+      <div className="draw-card">
 
+        {/* UPDATED HEADER */}
         <header className="header">
           <div className="brand">
-
             <img
               src="/logo.png"
-              alt="Thanaloram Charitable Society logo"
+              alt="Thanaloram Logo"
               className="logo"
             />
 
             <div className="brand-text">
-
-              <p className="eyebrow">
-                Thanaloram Charitable Society
-              </p>
+              <div className="society-name">
+                THANALORAM CHARITABLE SOCIETY
+              </div>
 
               <h1>LUCKY DRAW 2026</h1>
-
-              <p className="subtitle">
-                One Number. One Winner. Amazing Prizes!
-              </p>
-
             </div>
           </div>
         </header>
 
-        {/* DRAW SETTINGS */}
+        {/* SETTINGS */}
         <div className="settings">
-
-          <label>
-            START NUMBER
-
+          <div className="setting-item">
+            <label>START NUMBER</label>
             <input
               type="number"
-              min="1"
-              max="10000"
               value={start}
               disabled={running || winners.length > 0}
               onChange={(e) => setStart(e.target.value)}
             />
-          </label>
+          </div>
 
-          <label>
-            END NUMBER
-
+          <div className="setting-item">
+            <label>END NUMBER</label>
             <input
               type="number"
-              min="1"
-              max="10000"
               value={end}
               disabled={running || winners.length > 0}
               onChange={(e) => setEnd(e.target.value)}
             />
-          </label>
+          </div>
 
-          <label>
-            TOTAL PRIZES
-
+          <div className="setting-item">
+            <label>TOTAL PRIZES</label>
             <input
               type="number"
-              min="1"
-              max="51"
               value={totalPrizes}
               disabled={running || winners.length > 0}
               onChange={(e) => setTotalPrizes(e.target.value)}
             />
-          </label>
-
+          </div>
         </div>
 
+        {/* MAIN TWO-COLUMN LAYOUT */}
         <div className="layout">
 
-          {/* LEFT DRAW SECTION */}
+          {/* LEFT DRAW AREA */}
           <div className="left">
 
             <div
-              className={
-                "number-display " +
-                (running ? "spinning" : "")
-              }
+              className={`number-display ${
+                running ? "spinning" : ""
+              } ${
+                showCelebration ? "winner-selected" : ""
+              }`}
             >
-
-              <p className="number-label">
-                {running
-                  ? "FINDING THE WINNER"
-                  : "LUCKY WINNER"}
-              </p>
-
-              <div className="number">
-                {current ?? "00000"}
+              <div className="number-label">
+                LUCKY NUMBER
               </div>
 
-              <p className="status">
-                {status}
-              </p>
+              <div className="number">
+                {current !== null ? current : "00000"}
+              </div>
 
+              <div className="status">
+                {status}
+              </div>
+
+              {/* POPCORN CELEBRATION */}
+              {showCelebration && (
+                <div
+                  className="celebration"
+                  key={winners.length}
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: 55 }, (_, i) => (
+                    <span
+                      className="popcorn-piece"
+                      key={"pop-" + i}
+                      style={{
+                        "--x": ((i * 37 + 7) % 100) + "%",
+                        "--delay": ((i % 8) * 0.035) + "s",
+                        "--rotation": (i * 47) + "deg"
+                      }}
+                    >
+                      {i % 4 === 0
+                        ? "✦"
+                        : i % 4 === 1
+                        ? "●"
+                        : i % 4 === 2
+                        ? "✧"
+                        : "★"}
+                    </span>
+                  ))}
+
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <span
+                      className="celebration-star"
+                      key={"star-" + i}
+                      style={{
+                        "--x": ((i * 29 + 11) % 95) + "%",
+                        "--delay": ((i % 5) * 0.07) + "s"
+                      }}
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* SINGLE START BUTTON */}
+            {/* CONTROLS */}
             <div className="controls">
 
-              <button
-                className="start-btn"
-                onClick={startDraw}
-                disabled={
-                  running ||
-                  winners.length >= Number(totalPrizes)
-                }
-              >
-                {running ? "DRAWING..." : "START DRAW"}
-              </button>
+              {running && (
+                <button
+                  className="stop-btn"
+                  onClick={finishDraw}
+                >
+                  STOP DRAW
+                </button>
+              )}
+
+              <label className="shuffle-switch">
+                <input
+                  type="checkbox"
+                  checked={running}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      startShuffling();
+                    } else {
+                      stopShuffling();
+                    }
+                  }}
+                />
+
+                <span className="switch-slider"></span>
+
+                <span className="switch-text">
+                  SHUFFLING
+                </span>
+
+                <span
+                  className={`switch-status ${
+                    running ? "on" : "off"
+                  }`}
+                >
+                  {running ? "ON" : "OFF"}
+                </span>
+              </label>
 
             </div>
+
+            <p className="keyboard-hint">
+              PRESS SPACEBAR TO SELECT WINNER
+            </p>
 
           </div>
 
-          {/* WINNERS SECTION */}
-          <aside className="right">
+          {/* RIGHT WINNERS PANEL */}
+          <div className="right">
 
             <div className="winner-heading">
-
-              <h2>🏆 WINNERS</h2>
-
+              <h2>WINNERS LIST</h2>
               <span>
                 {winners.length} / {totalPrizes}
               </span>
-
             </div>
 
             <div className="winner-list">
-
               {winners.length === 0 ? (
                 <p className="empty">
                   Winners will appear here
                 </p>
               ) : (
-                winners.map((winner) => (
+                winners.map((number, index) => (
                   <div
                     className="winner"
-                    key={winner.prize}
+                    key={number + "-" + index}
                   >
-
-                    <span>
-                      PRIZE {winner.prize}
-                    </span>
-
-                    <strong>
-                      {winner.number}
-                    </strong>
-
+                    <span>{index + 1}</span>
+                    <strong>{number}</strong>
                   </div>
                 ))
               )}
-
             </div>
 
             <button
               className="save-btn"
-              onClick={saveExcel}
+              onClick={downloadExcel}
               disabled={winners.length === 0}
             >
-              ⬇️ SAVE AS EXCEL
+              SAVE WINNERS EXCEL
             </button>
 
             <button
               className="reset-btn"
               onClick={resetDraw}
             >
-              ↻ RESET DRAW
+              RESET DRAW
             </button>
 
-          </aside>
-
+          </div>
         </div>
 
-      </section>
+      </div>
     </div>
   );
 }
+
+export default App;
