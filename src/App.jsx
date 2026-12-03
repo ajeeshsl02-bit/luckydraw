@@ -1,9 +1,87 @@
-
 import { useState, useEffect, useRef, useCallback } from "react";
 import * as XLSX from "xlsx";
 import "./App.css";
 
 const FAST_SPEED = 15;
+
+// ALL 51 PRIZES IN THE SAME ORDER
+const prizeItems = [
+  "TVS Jupiter Scooter",
+  "LED TV",
+  "Table Top Grinder",
+  "Induction Stove",
+  "Smart Phone",
+  "Ceiling Fan",
+  "Smart Watch",
+  "Idli Maker",
+  "Bluetooth Speaker",
+  "Airpod",
+  "Iron Box",
+  "Casserole Set",
+  "Pressure Cooker",
+  "Non-stick Tawa",
+  "Pedestal Fan",
+  "Smart Watch",
+  "Iron Box",
+  "Electric Kettle",
+  "Ceiling Fan",
+  "Mixer Grinder",
+  "Idli Maker",
+  "Electric Kettle",
+  "Smart Watch",
+  "Electric Egg Boiler",
+  "Electric Kettle",
+  "Vegetable Chopper",
+  "Bluetooth Speaker",
+  "Smart Mop",
+  "Electric Kettle",
+  "Modular Drawer",
+  "Milk Cooker",
+  "Smart Watch",
+  "Ceiling Fan",
+  "Non-stick Tawa",
+  "Home Theatre",
+  "Idiyappam Maker",
+  "Casserole Set",
+  "Pressure Cooker",
+  "Electric Egg Boiler",
+  "Iron Box",
+  "Mug with Lid Set",
+  "Bluetooth Speaker",
+  "Idiyappam Maker",
+  "Electric Kettle",
+  "Gas Stove",
+  "Smart Watch",
+  "Ceiling Fan",
+  "Non-stick Tawa",
+  "Iron Box",
+  "Coffee Maker",
+  "Gold Coin"
+];
+
+// PRIZE RANK
+const getPrizeRank = (index) => {
+  if (index === 0) return "FIRST PRIZE";
+  if (index === 1) return "SECOND PRIZE";
+  if (index === 2) return "THIRD PRIZE";
+
+  const number = index + 1;
+  const suffix =
+    number % 100 >= 11 && number % 100 <= 13
+      ? "TH"
+      : number % 10 === 1
+      ? "ST"
+      : number % 10 === 2
+      ? "ND"
+      : number % 10 === 3
+      ? "RD"
+      : "TH";
+
+  return `${number}${suffix} PRIZE`;
+};
+
+const getPrizeName = (index) =>
+  prizeItems[index] || "Prize not assigned";
 
 const secureRandomInt = (max) => {
   if (max <= 0) return 0;
@@ -65,6 +143,20 @@ function App() {
   const deckPosRef = useRef(0);
   const runningRef = useRef(false);
 
+  // WINNER LIST AUTO SCROLL
+  const winnerListRef = useRef(null);
+
+  useEffect(() => {
+    const list = winnerListRef.current;
+
+    if (list) {
+      list.scrollTo({
+        top: list.scrollHeight,
+        behavior: "smooth"
+      });
+    }
+  }, [winners]);
+
   const nextSpinNumber = (min, max) => {
     if (deckPosRef.current >= deckRef.current.length) {
       deckRef.current = makeShuffledDeck(
@@ -83,7 +175,7 @@ function App() {
     return number;
   };
 
-  // STOP DRAW: Select winner
+  // STOP DRAW: SELECT WINNER
   const finishDraw = useCallback(() => {
     if (!runningRef.current) return;
 
@@ -124,10 +216,9 @@ function App() {
 
     setShowCelebration(true);
     setStatus("WINNER SELECTED!");
-
   }, [start, end]);
 
-  // Switch OFF: Stop shuffling without selecting winner
+  // SWITCH OFF: STOP WITHOUT SELECTING WINNER
   const stopShuffling = () => {
     if (!runningRef.current) return;
 
@@ -140,7 +231,7 @@ function App() {
     setStatus("SHUFFLING STOPPED");
   };
 
-  // Switch ON: Start shuffling
+  // SWITCH ON: START SHUFFLING
   const startShuffling = () => {
     if (runningRef.current) return;
 
@@ -207,7 +298,7 @@ function App() {
     tick();
   };
 
-  // Spacebar: STOP DRAW only
+  // SPACEBAR: STOP DRAW
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.code !== "Space" || event.repeat) return;
@@ -239,7 +330,7 @@ function App() {
     };
   }, [finishDraw]);
 
-  // Timer cleanup
+  // TIMER CLEANUP
   useEffect(() => {
     return () => {
       clearTimeout(timerRef.current);
@@ -247,7 +338,7 @@ function App() {
     };
   }, []);
 
-  // Reset
+  // RESET
   const resetDraw = () => {
     clearTimeout(timerRef.current);
 
@@ -267,7 +358,7 @@ function App() {
     setTotalPrizes("51");
   };
 
-  // Excel download
+  // EXCEL DOWNLOAD WITH PRIZE DETAILS AND BOOK NUMBER
   const downloadExcel = () => {
     if (winners.length === 0) {
       alert("No winners available!");
@@ -275,8 +366,16 @@ function App() {
     }
 
     const data = winners.map((number, index) => ({
-      "Prize Number": index + 1,
-      "Winning Number": number
+      "Prize Number": getPrizeRank(index),
+      "Prize Name": getPrizeName(index),
+      "Winning Number": number,
+
+      // BOOK NUMBER CALCULATION
+      "Book Number": `Book ${
+        number <= 8750
+          ? Math.ceil(number / 50)
+          : 175 + Math.ceil((number - 8750) / 25)
+      }`
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(data);
@@ -291,11 +390,24 @@ function App() {
     XLSX.writeFile(workbook, "LuckyDraw_Winners.xlsx");
   };
 
+  // CURRENT WINNER PRIZE DETAILS
+  const currentPrizeIndex = winners.length - 1;
+
+  const currentPrizeRank =
+    showCelebration && currentPrizeIndex >= 0
+      ? getPrizeRank(currentPrizeIndex)
+      : "";
+
+  const currentPrizeName =
+    showCelebration && currentPrizeIndex >= 0
+      ? getPrizeName(currentPrizeIndex)
+      : "";
+
   return (
     <div className="page">
       <div className="draw-card">
 
-        {/* UPDATED HEADER */}
+        {/* HEADER */}
         <header className="header">
           <div className="brand">
             <img
@@ -347,12 +459,11 @@ function App() {
           </div>
         </div>
 
-        {/* MAIN TWO-COLUMN LAYOUT */}
+        {/* MAIN LAYOUT */}
         <div className="layout">
 
           {/* LEFT DRAW AREA */}
           <div className="left">
-
             <div
               className={`number-display ${
                 running ? "spinning" : ""
@@ -360,8 +471,21 @@ function App() {
                 showCelebration ? "winner-selected" : ""
               }`}
             >
+              {/* PRIZE DETAILS */}
+              {showCelebration && current !== null && (
+                <div className="prize-result">
+                  <div className="prize-rank">
+                    {currentPrizeRank}
+                  </div>
+
+                  <div className="prize-name">
+                    {currentPrizeName}
+                  </div>
+                </div>
+              )}
+
               <div className="number-label">
-                LUCKY NUMBER
+                {showCelebration ? "WINNING NUMBER" : "LUCKY NUMBER"}
               </div>
 
               <div className="number">
@@ -372,7 +496,7 @@ function App() {
                 {status}
               </div>
 
-              {/* POPCORN CELEBRATION */}
+              {/* CELEBRATION */}
               {showCelebration && (
                 <div
                   className="celebration"
@@ -417,7 +541,6 @@ function App() {
 
             {/* CONTROLS */}
             <div className="controls">
-
               {running && (
                 <button
                   className="stop-btn"
@@ -454,18 +577,15 @@ function App() {
                   {running ? "ON" : "OFF"}
                 </span>
               </label>
-
             </div>
 
             <p className="keyboard-hint">
               PRESS SPACEBAR TO SELECT WINNER
             </p>
-
           </div>
 
           {/* RIGHT WINNERS PANEL */}
           <div className="right">
-
             <div className="winner-heading">
               <h2>WINNERS LIST</h2>
               <span>
@@ -473,7 +593,7 @@ function App() {
               </span>
             </div>
 
-            <div className="winner-list">
+            <div className="winner-list" ref={winnerListRef}>
               {winners.length === 0 ? (
                 <p className="empty">
                   Winners will appear here
@@ -484,7 +604,11 @@ function App() {
                     className="winner"
                     key={number + "-" + index}
                   >
-                    <span>{index + 1}</span>
+                    <div className="winner-meta">
+                      <span>{getPrizeRank(index)}</span>
+                      <small>{getPrizeName(index)}</small>
+                    </div>
+
                     <strong>{number}</strong>
                   </div>
                 ))
@@ -504,11 +628,9 @@ function App() {
               onClick={resetDraw}
             >
               RESET DRAW
-            </button>
-
+            </button> 
           </div>
         </div>
-
       </div>
     </div>
   );

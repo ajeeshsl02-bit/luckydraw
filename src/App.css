@@ -1000,3 +1000,164 @@ button:disabled {
     animation: none !important;
   }
 }
+
+/* =====================================
+   PRIZE DISPLAY
+===================================== */
+
+.prize-result {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.prize-rank {
+  display: inline-block;
+  padding: 6px 24px;
+  border: 1px solid #ffe8a0;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    #fff0a6,
+    #ffbd28,
+    #d88900
+  );
+  color: #641b00;
+  font-size: clamp(16px, 3cqh, 27px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 1px rgba(255,255,255,0.6);
+  box-shadow:
+    0 3px 10px rgba(0,0,0,0.2),
+    inset 0 1px 3px rgba(255,255,255,0.7);
+}
+
+.prize-name {
+  color: #ffffff;
+  font-size: clamp(18px, 4cqh, 34px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-align: center;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  overflow-wrap: anywhere;
+}
+
+.winner-selected .prize-name {
+  color: #fff2bd;
+}
+
+/* WINNER LIST WITH PRIZE NAME */
+
+.winner {
+  align-items: center;
+  min-width: 0;
+  gap: 5px;
+}
+
+.winner-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.winner-meta span {
+  color: #17265e;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.winner-meta small {
+  color: #17265e;
+  font-size: 10px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.winner strong {
+  flex-shrink: 0;
+}
+
+/* MOBILE PRIZE DISPLAY */
+
+@media (max-width: 900px) {
+  .prize-result {
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+
+  .prize-rank {
+    font-size: 17px;
+    padding: 5px 16px;
+  }
+
+  .prize-name {
+    font-size: clamp(17px, 4vw, 25px);
+  }
+}
+
+@media (max-width: 450px) {
+  .prize-rank {
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+
+  .prize-name {
+    font-size: 18px;
+  }
+
+  .winner-meta small {
+    font-size: 9px;
+  }
+}
+
+/* FIXED SCREEN SIZE - WINNERS LIST INTERNAL SCROLL */
+
+@media (min-width: 901px) {
+  .draw-card {
+    height: calc(100dvh - 20px);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .layout {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .left,
+  .right {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .winner-list {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-content: start;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 900px) {
+  .winner-list {
+    flex: none;
+    height: 320px;
+    max-height: 320px;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
